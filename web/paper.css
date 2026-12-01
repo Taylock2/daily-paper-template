@@ -1,0 +1,532 @@
+/* ==========================================================================
+   The Daily — newsprint design system
+   Every size is derived from three inputs: --base-size, --ratio, --leading.
+   Type steps multiply the step below by --ratio.
+   Spacing steps add one --space-unit (a quarter of the baseline) to the step below.
+   Widths are measured in characters, so lines stay at readable lengths.
+   ========================================================================== */
+
+:root {
+  /* ---- Inputs ------------------------------------------------------------ */
+  --base-size: clamp(1rem, 0.94rem + 0.25vw, 1.125rem);
+  --ratio: 1.2;                       /* minor third on phones … */
+  --leading: 1.6;                     /* generous: easier to track lines */
+
+  /* ---- Baseline grid ------------------------------------------------------ */
+  --baseline: calc(var(--base-size) * var(--leading));
+  --half-line: calc(var(--baseline) / 2);
+  --leading-small: var(--space-3);    /* three quarters of a line: leading for --step--1 text */
+  --paragraph-gap: calc(var(--baseline) * 2 / 3);   /* two thirds of a line between paragraphs */
+  --paragraph-indent: 0;
+
+  /* ---- Type scale: each step = previous × ratio --------------------------- */
+  --step-0: var(--base-size);
+  --step-1: calc(var(--step-0) * var(--ratio));
+  --step-2: calc(var(--step-1) * var(--ratio));
+  --step-3: calc(var(--step-2) * var(--ratio));
+  --step-4: calc(var(--step-3) * var(--ratio));
+  --step-5: calc(var(--step-4) * var(--ratio));
+  --step-6: calc(var(--step-5) * var(--ratio));
+  --step-7: calc(var(--step-6) * var(--ratio));
+  --step--1: calc(var(--step-0) / var(--ratio));
+  --step--2: calc(var(--step--1) / var(--ratio));
+
+  /* ---- Spacing: each step = previous + one unit --------------------------- */
+  --space-unit: calc(var(--baseline) / 4);
+  --space-1: var(--space-unit);
+  --space-2: calc(var(--space-1) + var(--space-unit));
+  --space-3: calc(var(--space-2) + var(--space-unit));
+  --space-4: calc(var(--space-3) + var(--space-unit));   /* = one baseline */
+  --space-5: calc(var(--space-4) + var(--space-unit));
+  --space-6: calc(var(--space-5) + var(--space-unit));
+  --space-7: calc(var(--space-6) + var(--space-unit));
+  --space-8: calc(var(--space-7) + var(--space-unit));   /* = two baselines */
+  --space-12: calc(var(--space-8) + var(--space-4));
+  --space-16: calc(var(--space-12) + var(--space-4));
+
+  /* ---- Measures (characters of running text) ------------------------------ */
+  --measure-column: 34ch;             /* one newspaper column */
+  --measure: 66ch;                    /* comfortable single column */
+  --gutter: var(--space-6);
+  --page-max: calc(4 * var(--measure-column) + 3 * var(--gutter));   /* a four-column broadsheet */
+
+  /* ---- Rules: each weight doubles the last --------------------------------- */
+  --rule-hair: 1px;
+  --rule-thin: calc(var(--rule-hair) * 2);
+  --rule-thick: calc(var(--rule-thin) * 2);
+  --rule-heavy: calc(var(--rule-thick) * 2);
+
+  /* ---- Ink and paper ------------------------------------------------------- */
+  --paper: #e7e4dc;
+  --paper-shade: #dcd8cd;
+  --ink: #161514;
+  --ink-soft: #3f3d39;
+  --ink-faint: #77736b;
+  --spot: #9b1b1e;                    /* the one coloured ink; editions change it */
+  --grain: .2;                        /* paper texture strength (reading comfort: texture) */
+  --grain-scale: 1;
+
+  /* ---- Faces --------------------------------------------------------------- */
+  --face-nameplate: "Grenze Gotisch", "Old English Text MT", "Times New Roman", serif;   /* blackletter drawn for legibility */
+  --face-head: "Old Standard TT", "Century Schoolbook", "Times New Roman", serif;
+  --face-text: "Libre Caslon Text", "Iowan Old Style", Georgia, serif;
+  --face-label: "Libre Franklin", "Franklin Gothic Medium", "Arial Narrow", sans-serif;
+
+  color-scheme: light;
+}
+
+/* Wider screens: same inputs, a steeper ratio. Every step and space follows. */
+@media (min-width: 48rem) {
+  :root { --ratio: 1.25; }
+}
+
+/* Late edition: newsprint at night */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #1b1a17; --paper-shade: #24231f; --ink: #e6e1d6; --ink-soft: #c4bfb3; --ink-faint: #8d897f;
+    --spot: #d9625a; --grain-scale: .6; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #1b1a17; --paper-shade: #24231f; --ink: #e6e1d6; --ink-soft: #c4bfb3; --ink-faint: #8d897f;
+  --spot: #d9625a; --grain-scale: .6; color-scheme: dark;
+}
+
+/* Editions: one spot colour each */
+.edition-am, .edition-pm, .edition-daily { --spot: #9b1b1e; }
+.edition-australia { --spot: #8a5313; }
+.edition-world { --spot: #1d5c63; }
+.edition-culture { --spot: #73295e; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    & .edition-australia { --spot: #d69a52; }
+    & .edition-world { --spot: #6db3b6; }
+    & .edition-culture { --spot: #cf86b9; }
+  }
+}
+:root[data-theme="dark"] {
+  & .edition-australia { --spot: #d69a52; }
+  & .edition-world { --spot: #6db3b6; }
+  & .edition-culture { --spot: #cf86b9; }
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+
+/* Anyone who asks for more contrast gets clean paper: no grain */
+@media (prefers-contrast: more) { :root { --grain-scale: 0; --ink-faint: var(--ink-soft); } }
+
+/* ==========================================================================
+   Reading comfort: each reader's own inputs, set as attributes on <html>.
+   They only change the inputs above; every size and space recalculates.
+   ========================================================================== */
+:root {
+  &[data-text="small"] { --base-size: clamp(.9375rem, .9rem + .15vw, 1rem); }
+  &[data-text="large"] { --base-size: clamp(1.125rem, 1.05rem + .35vw, 1.3125rem); }
+  &[data-leading="1.4"] { --leading: 1.4; }
+  &[data-leading="1.8"] { --leading: 1.8; }
+  &[data-paragraphs="indent"] { --paragraph-gap: 0; --paragraph-indent: 1.5em; }
+  &[data-paragraphs="third"] { --paragraph-gap: calc(var(--baseline) / 3); }
+  &[data-paragraphs="line"] { --paragraph-gap: var(--baseline); }
+  &[data-texture="none"] { --grain: 0; }
+  &[data-texture="newsprint"] { --grain: .4; }
+  &[data-nameplate="serif"] { --face-nameplate: var(--face-head); }
+}
+
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--face-text);
+  font-size: var(--step-0);
+  line-height: var(--baseline);
+  font-variant-numeric: oldstyle-nums;
+  -webkit-font-smoothing: antialiased;
+  padding-left: max(var(--space-4), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--space-4), env(safe-area-inset-right, 0px));
+  padding-block: 0 var(--space-16);
+
+  /* newsprint grain */
+  &::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 20;
+    opacity: calc(var(--grain) * var(--grain-scale)); mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.28 0 0 0 0 0.25 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body::after { mix-blend-mode: screen; } }
+:root[data-theme="dark"] body::after { mix-blend-mode: screen; }
+
+a { color: inherit; text-decoration-thickness: var(--rule-hair); text-underline-offset: .18em; }
+a:focus-visible { outline: var(--rule-thin) solid var(--spot); outline-offset: var(--rule-thin); }
+p { margin: 0; }
+h1, h2, h3, h4 { margin: 0; font-weight: 700; }
+
+/* ==========================================================================
+   Layout
+   ========================================================================== */
+
+.page {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  container: page / inline-size;
+}
+
+.measure { max-width: var(--measure); margin-inline: auto; }
+
+.stack { display: grid; gap: var(--space-4); align-content: start;
+  &.tight { gap: var(--space-2); }
+  &.loose { gap: var(--space-8); }
+}
+
+/* Running text in one readable column */
+.prose {
+  max-width: var(--measure);
+  text-align: start;
+  hyphens: manual;
+  & p + p { margin-top: var(--paragraph-gap); text-indent: var(--paragraph-indent); }
+}
+
+/* Short text in newspaper columns: as many as the container fits at a readable width */
+.columns {
+  column-width: var(--measure-column);
+  column-gap: var(--gutter);
+  column-rule: var(--rule-hair) solid var(--ink-faint);
+  text-align: start;
+  hyphens: manual;
+  & p + p { margin-top: var(--paragraph-gap); text-indent: var(--paragraph-indent); }
+  & h3 { break-after: avoid; }
+  & pre, & figure { break-inside: avoid; }
+}
+
+/* ==========================================================================
+   Type roles
+   ========================================================================== */
+
+.label, .kicker {
+  font-family: var(--face-label);
+  font-size: var(--step--1);
+  line-height: 1.4;
+  line-height: round(up, 1.4em, var(--space-1));   /* wraps cleanly, still on the quarter-line grid */
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  font-variant-numeric: lining-nums tabular-nums;
+  &.quiet { color: var(--ink-faint); font-weight: 500; }
+}
+
+.kicker { color: var(--spot); }
+
+.headline {
+  font-family: var(--face-head);
+  font-weight: 700;
+  text-wrap: balance;
+  letter-spacing: -.005em;
+  font-size: var(--step-3);
+  line-height: 1.1;
+  line-height: round(up, 1.1em, var(--half-line));
+  &.size-1 { font-size: var(--step-1); }
+  &.size-2 { font-size: var(--step-2); }
+  &.size-4 { font-size: var(--step-4); }
+  &.size-5 { font-size: var(--step-5); }
+  &.size-6 { font-size: var(--step-6); letter-spacing: -.015em; }
+  & a { text-decoration: none; }
+  & a:hover { text-decoration: underline; text-decoration-color: var(--spot); }
+}
+
+.deck {
+  font-family: var(--face-head);
+  font-style: italic;
+  font-size: var(--step-1);
+  line-height: round(up, 1.3em, var(--half-line));
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.byline {
+  font-family: var(--face-text);
+  font-size: var(--step--1);
+  font-variant-caps: all-small-caps;
+  letter-spacing: .06em;
+  color: var(--ink-soft);
+  & b { font-weight: 700; color: var(--ink); }
+}
+
+.dropcap > p:first-of-type::first-letter {
+  float: left;
+  font-family: var(--face-head);
+  font-weight: 700;
+  font-size: calc(var(--baseline) * 3.1);
+  line-height: calc(var(--baseline) * 2.6);
+  margin: var(--space-1) var(--space-2) 0 0;
+  color: var(--spot);
+}
+
+.endmark::after { content: " ■"; color: var(--spot); font-size: .7em; }
+
+/* Rules */
+.rule { border: 0; border-top: var(--rule-hair) solid var(--ink); margin: 0;
+  &.thick { border-top-width: var(--rule-thick); }
+  &.double { border-top: calc(var(--rule-thin) + var(--rule-hair) * 2) double var(--ink); }
+}
+.dinkus { text-align: center; color: var(--ink-faint); letter-spacing: 1em; &::before { content: "⁂"; } }
+
+/* ==========================================================================
+   Masthead
+   ========================================================================== */
+
+.masthead {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-6);
+
+  & .ears {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--space-4);
+  }
+  & .ear {
+    border: var(--rule-hair) solid var(--ink); padding: var(--space-1) var(--space-2);
+    max-width: 16ch; font-family: var(--face-label); font-size: var(--step--2); line-height: 1.35;
+    text-transform: uppercase; letter-spacing: .06em; font-variant-numeric: lining-nums;
+    &.right { justify-self: end; text-align: right; }
+    & strong { display: block; font-family: var(--face-head); font-size: var(--step-2); line-height: 1; letter-spacing: 0; }
+  }
+  & .nameplate {
+    font-family: var(--face-nameplate); font-weight: 700; font-style: normal; letter-spacing: 0; text-align: center;
+    font-size: clamp(var(--step-5), 13cqi, var(--step-7) * 1.4); line-height: 1; color: var(--ink);
+    & a { text-decoration: none; }
+  }
+  & .motto { text-align: center; font-family: var(--face-head); font-style: italic; font-size: var(--step--1); color: var(--ink-soft); }
+  & .folio {
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-1) var(--space-4);
+    border-top: var(--rule-thick) double var(--ink);
+    border-bottom: var(--rule-thin) solid var(--ink);
+    padding-block: var(--space-1);
+  }
+}
+@container page (max-width: 34rem) {
+  .masthead .ears { grid-template-columns: 1fr; }
+  .masthead .ear { display: none; }
+}
+
+/* Section header: label between heavy and hair rules */
+.section-head {
+  border-top: var(--rule-thick) solid var(--ink);
+  border-bottom: var(--rule-hair) solid var(--ink);
+  padding-block: var(--space-1);
+  display: flex; justify-content: space-between; gap: var(--space-4); align-items: baseline;
+}
+
+/* ==========================================================================
+   Front page
+   ========================================================================== */
+
+.front {
+  display: grid;
+  gap: var(--space-8) var(--gutter);
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: var(--space-6);
+  container: front / inline-size;
+}
+@container page (min-width: 52rem) {
+  .front { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  .front > .sidebar { border-left: var(--rule-hair) solid var(--ink-faint); padding-left: var(--gutter); }
+}
+@container page (min-width: 76rem) {
+  .front { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); }
+}
+.front > .main { display: grid; gap: var(--space-8); align-content: start; }
+
+.story {
+  display: grid; gap: var(--space-2); align-content: start;
+  & .excerpt { text-align: start; & p + p { margin-top: var(--paragraph-gap); text-indent: var(--paragraph-indent); } }
+  & .jump { font-family: var(--face-label); font-size: var(--step--1); font-weight: 700; color: var(--spot); text-decoration: none;
+    &::after { content: " ▸"; }
+    &:hover { text-decoration: underline; }
+  }
+  &.lead { gap: var(--space-3);
+    & .excerpt { column-width: var(--measure-column); column-gap: var(--gutter); column-rule: var(--rule-hair) solid var(--ink-faint); }
+  }
+}
+
+/* Secondary stories: a row of columns divided by rules */
+.grid-stories {
+  display: grid; gap: var(--space-6) var(--gutter);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22ch), 1fr));
+  border-top: var(--rule-thick) solid var(--ink);
+  padding-top: var(--space-4);
+  & > .story { position: relative;
+    &::before { content: ""; position: absolute; inset: 0 auto 0 calc(var(--gutter) / -2); border-left: var(--rule-hair) solid var(--ink-faint); }
+  }
+}
+
+/* Boxed matter: almanac, briefs */
+.box {
+  border-top: var(--rule-heavy) solid var(--ink);
+  border-bottom: var(--rule-hair) solid var(--ink);
+  padding-block: var(--space-3) var(--space-4);
+  display: grid; gap: var(--space-3);
+  & > h2 { font-family: var(--face-head); font-size: var(--step-2); line-height: 1; }
+  & dl { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: var(--space-1) var(--space-3); margin: 0; }
+  & dt, & dd { font-size: var(--step--1); line-height: var(--leading-small); }
+  & dt { font-family: var(--face-label); font-weight: 700; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+  & dd { margin: 0; }
+  & .note { font-family: var(--face-head); font-style: italic; font-size: var(--step--1); line-height: var(--leading-small); color: var(--ink-soft); }
+  & .item + .item { border-top: var(--rule-hair) dotted var(--ink-faint); padding-top: var(--space-3); }
+  & .item h3 { font-family: var(--face-head); font-size: var(--step-1); line-height: round(up, 1.15em, var(--half-line)); }
+  & .item p { font-size: var(--step--1); line-height: var(--leading-small); margin-top: var(--space-1); }
+}
+
+.weather {
+  display: flex; align-items: baseline; gap: var(--space-2);
+  & .temp { font-family: var(--face-head); font-size: var(--step-5); line-height: 1; font-variant-numeric: lining-nums; }
+}
+
+/* ==========================================================================
+   Article page
+   ========================================================================== */
+
+.article {
+  padding-top: var(--space-8);
+  display: grid; gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+  & > header { display: grid; gap: var(--space-3); max-width: var(--measure); grid-column: 1 / -1; }
+  & > hr { grid-column: 1 / -1; }
+  & .rail { display: grid; gap: var(--space-8); align-content: start; }
+  & .body { font-size: var(--step-0);
+    & h3 { font-family: var(--face-head); font-size: var(--step-1); margin-block: var(--space-4) var(--space-2); }
+    & pre { overflow-x: auto; font-size: var(--step--1); background: var(--paper-shade); padding: var(--space-2); text-align: left; hyphens: manual; }
+    & code { font-size: .88em; }
+  }
+  & .original { font-family: var(--face-label); font-size: var(--step--1); }
+}
+
+@container page (min-width: 60rem) {
+  .article { grid-template-columns: minmax(0, var(--measure)) minmax(0, 1fr); column-gap: calc(var(--gutter) * 2);
+    & .rail { border-left: var(--rule-hair) solid var(--ink-faint); padding-left: var(--gutter); }
+  }
+}
+.box dl a[aria-current="page"] { color: var(--spot); }
+
+.turn {
+  display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter);
+  border-top: var(--rule-thick) solid var(--ink); padding-top: var(--space-3);
+  & a { text-decoration: none; display: grid; gap: var(--space-1); min-width: 0; }
+  & a:last-child { text-align: right; }
+  & a:hover .headline { text-decoration: underline; text-decoration-color: var(--spot); }
+}
+
+/* ==========================================================================
+   Newsstand (all editions)
+   ========================================================================== */
+
+.newsstand {
+  display: grid; gap: var(--space-8) var(--gutter);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 30ch), 1fr));
+  padding-top: var(--space-6);
+}
+.paper-copy {
+  display: grid; gap: var(--space-2); align-content: start; text-decoration: none;
+  background: var(--paper); padding: var(--space-4);
+  border: var(--rule-hair) solid var(--ink-faint);
+  box-shadow: var(--space-1) var(--space-1) 0 var(--paper-shade), var(--space-1) var(--space-1) 0 var(--rule-hair) var(--ink-faint);
+  & .nameplate { font-family: var(--face-nameplate); font-weight: 700; font-style: normal; letter-spacing: 0; font-size: var(--step-4); line-height: 1; text-align: center; color: var(--spot); }
+  & .folio { border-block: var(--rule-hair) solid var(--ink); padding-block: 2px; display: flex; justify-content: space-between; gap: var(--space-2); }
+  &:hover .headline { text-decoration: underline; text-decoration-color: var(--spot); }
+}
+
+/* ==========================================================================
+   Classifieds (setup guide)
+   ========================================================================== */
+
+.classifieds {
+  column-width: var(--measure-column); column-gap: var(--gutter);
+  column-rule: var(--rule-hair) solid var(--ink-faint);
+  padding-top: var(--space-4);
+}
+.notice {
+  break-inside: avoid;
+  border: var(--rule-thin) solid var(--ink);
+  outline: var(--rule-hair) solid var(--ink); outline-offset: calc(var(--rule-thin) * -3);
+  padding: var(--space-4);
+  margin-bottom: var(--gutter);
+  display: grid; gap: var(--space-2);
+  font-size: var(--step--1); line-height: var(--leading-small);
+  & .no { font-family: var(--face-head); font-size: var(--step-4); line-height: 1; color: var(--spot); }
+  & h3 { font-family: var(--face-label); font-size: var(--step-0); text-transform: uppercase; letter-spacing: .04em; line-height: round(up, 1.2em, var(--space-1)); text-align: left; }
+  & ul { margin: 0; padding-left: 1.1em; display: grid; gap: var(--space-1); text-align: left; }
+  & code { font-size: .92em; overflow-wrap: anywhere; }
+  & .stamp { justify-self: start; font-family: var(--face-label); font-size: var(--step--2); font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+    border: var(--rule-thin) solid var(--spot); color: var(--spot); padding: 0 var(--space-1); transform: rotate(-2deg); }
+}
+
+/* ==========================================================================
+   Style guide specimens
+   ========================================================================== */
+
+.specimen {
+  display: grid; gap: var(--space-2);
+  & .row { display: grid; grid-template-columns: 7ch 1fr; gap: var(--space-3); align-items: baseline;
+    border-bottom: var(--rule-hair) dotted var(--ink-faint); padding-bottom: var(--space-1); min-width: 0; }
+  & .sample { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  & .bar { height: var(--space-2); background: var(--ink); }
+  & .swatch { display: flex; gap: var(--space-2); align-items: center; }
+  & .chip { width: var(--space-8); height: var(--space-8); border: var(--rule-hair) solid var(--ink); }
+}
+
+.top-nav {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10;
+  background: var(--paper);
+  display: flex; gap: var(--space-4); flex-wrap: wrap; justify-content: center;
+  padding-block: var(--space-2);
+  border-bottom: var(--rule-hair) solid var(--ink);
+  & a { text-decoration: none; color: var(--ink-faint);
+    &[aria-current="page"] { color: var(--ink); text-decoration: underline; text-decoration-thickness: var(--rule-thin); text-underline-offset: .3em; }
+  }
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 11; background: var(--paper); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .paper-copy { transition: transform .15s ease-out; &:hover { transform: translate(-2px, -2px); } }
+}
+
+/* ==========================================================================
+   Reading comfort panel
+   ========================================================================== */
+
+.comfort {
+  position: fixed; z-index: 30;
+  top: calc(env(safe-area-inset-top, 0px) + var(--space-12));
+  right: max(var(--space-4), env(safe-area-inset-right, 0px));
+  width: min(calc(100vw - 2 * var(--space-4)), 40ch);
+  max-height: calc(100dvh - var(--space-16));
+  overflow-y: auto;
+  background: var(--paper);
+  border: var(--rule-thin) solid var(--ink);
+  outline: var(--rule-hair) solid var(--ink); outline-offset: calc(var(--rule-thin) * -3);
+  padding: var(--space-4);
+  display: grid; gap: var(--space-4);
+  & h2 { font-family: var(--face-head); font-size: var(--step-2); line-height: 1; }
+  & fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: var(--space-1); min-width: 0; }
+  & legend { padding: 0; margin-bottom: var(--space-1); }
+  & .choices { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+  & .choices label {
+    font-family: var(--face-label); font-size: var(--step--1); line-height: var(--leading-small);
+    border: var(--rule-hair) solid var(--ink); padding: var(--space-1) var(--space-2); cursor: pointer;
+    &:has(input:checked) { background: var(--ink); color: var(--paper); }
+    &:has(input:focus-visible) { outline: var(--rule-thin) solid var(--spot); outline-offset: var(--rule-thin); }
+    & input { position: absolute; opacity: 0; pointer-events: none; }
+  }
+  & .actions { display: flex; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
+}
+
+.button {
+  font-family: var(--face-label); font-size: var(--step--1); font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  line-height: var(--leading-small);
+  background: var(--paper); color: var(--ink);
+  border: var(--rule-thin) solid var(--ink); padding: var(--space-1) var(--space-3); cursor: pointer;
+  &:hover { background: var(--ink); color: var(--paper); }
+  &:focus-visible { outline: var(--rule-thin) solid var(--spot); outline-offset: var(--rule-thin); }
+  &.quiet { border-color: var(--ink-faint); color: var(--ink-soft); font-weight: 500; }
+  & .as-typed { text-transform: none; letter-spacing: 0; font-family: var(--face-head); font-size: 1.15em; }
+}
+.top-nav .button { padding-block: 0; border-width: var(--rule-hair); }
+

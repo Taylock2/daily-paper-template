@@ -1,0 +1,7 @@
+#!/bin/sh
+# Runs a paper script from the repo root with the cloud paths: issues go to ./shelf.
+cd "$(dirname "$0")/.." || exit 1
+export PAPER_OUT="$PWD/shelf"
+# The container runs on UTC; issue names and dates must be local time.
+export TZ="$(sed -n 's/^timezone *= *"\(.*\)".*/\1/p' config.toml | head -1)"
+exec python3 "$@"

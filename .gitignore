@@ -1,0 +1,13 @@
+# Run output and daily state: state lives on the claude/paper-state branch, issues on claude/paper-issues
+shelf/
+out/
+home.json
+seen.json
+editor/*.json
+editor/*.jsonl
+editor/*.txt
+editor/*.log
+editor/issues/
+editor/rating/
+__pycache__/
+*.before-*

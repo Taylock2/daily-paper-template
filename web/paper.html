@@ -1,0 +1,279 @@
+<title>The Newsstand</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Libre+Franklin:wght@500;700&display=swap">
+<style>
+/*PAPER_CSS*/
+</style>
+
+<nav class="top-nav label" aria-label="Sections">
+  <a href="#" id="nav-stand">Newsstand</a>
+  <button type="button" class="button" id="comfort-open" aria-expanded="false" aria-controls="comfort"><span class="as-typed">Aa</span> · Reading comfort</button>
+</nav>
+<section class="comfort" id="comfort" aria-label="Reading comfort" hidden>
+  <h2>Reading comfort</h2>
+  <p class="note" style="font-size:var(--step--1);color:var(--ink-soft)">Changes show on the page straight away and are remembered on this device.</p>
+  <div id="comfort-fields"></div>
+  <div class="actions">
+    <button type="button" class="button quiet" id="comfort-reset">Back to defaults</button>
+    <button type="button" class="button" id="comfort-close">Done</button>
+  </div>
+</section>
+<main class="page" id="view"><p class="deck" style="padding-top:2rem">The papers are on their way…</p></main>
+
+
+<script>
+const view = document.getElementById("view");
+let DATA = null;
+const stand = () => DATA?.stand_title || "The Newsstand";   /* the stand's own name, separate from any paper */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const parse = html => new DOMParser().parseFromString(`<div>${html}</div>`, "text/html").body.firstChild;
+const longDate = d => new Date(d + "T12:00:00").toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const roman = n => [[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]]
+  .reduce((s, [v, r]) => { while (n >= v) { s += r; n -= v; } return s; }, "");
+const dayOfYear = d => { const t = new Date(d + "T12:00:00"); return Math.round((t - new Date(t.getFullYear(), 0, 1, 12)) / 864e5) + 1; };
+const clock = t => { const [h, m] = t.split(":").map(Number); return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "a.m." : "p.m."}`; };
+const minutes = i => i.articles.reduce((s, a) => s + (a.minutes || 0), 0);
+const page = n => `A${n + 1}`;
+const author = a => a.author && a.author !== "Administrator" ? a.author : "";
+function paras(a, count) { return [...parse(a.body).querySelectorAll("p")].filter(p => p.textContent.trim().length > 40).slice(0, count); }
+function clipWords(text, n) { const w = text.trim().split(/\s+/); return w.length > n ? w.slice(0, n).join(" ") + "…" : text.trim(); }
+
+function nav(which) {   /* the style guide stays reachable at #style, just not in the header */
+  for (const k of ["stand"]) {
+    const a = document.getElementById("nav-" + k);
+    which === k ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
+  }
+}
+
+function masthead(i, opts = {}) {
+  const w = i.home?.weather;
+  const left = w ? `<div class="ear"><strong>${esc(w.max)}°</strong>${esc(w.label)} · ${esc(w.summary)}<br>Low ${esc(w.min)}°${w.rain ? ` · Rain ${esc(w.rain)}%` : ""}</div>`
+    : `<div class="ear"><strong>${i.articles.length}</strong>stories inside<br>about ${minutes(i)} min</div>`;
+  const right = `<div class="ear right"><strong>${esc(page(0))}</strong>${esc(i.label)}<br>${esc(clock(i.time))}</div>`;
+  const year = Number(i.date.slice(0, 4));
+  return `<header class="masthead">
+    ${opts.small ? "" : `<div class="ears">${left}<span></span>${right}</div>`}
+    <h1 class="nameplate"${opts.small ? ' style="font-size:var(--step-5)"' : ""}><a href="#${esc(i.id)}">${esc(i.title)}</a></h1>
+    ${opts.small ? "" : `<p class="motto">Chosen for one reader, and printed fresh</p>`}
+    <div class="folio label"><span>Vol. ${roman(year)} · No. ${dayOfYear(i.date)}</span><span>${esc(longDate(i.date))}</span><span>${opts.small ? `Page ${esc(opts.small)}` : esc(i.label)}</span></div>
+  </header>`;
+}
+
+function newsstand() {
+  nav("stand");
+  if (!DATA.issues.length) {
+    view.innerHTML = `<header class="masthead"><h1 class="nameplate">${esc(stand())}</h1></header>
+      <p class="deck" style="text-align:center;padding-top:var(--space-8)">The first edition is on its way.</p>`;
+    return;
+  }
+  const d = DATA.issues[0].date;
+  view.innerHTML = `
+    <header class="masthead"><h1 class="nameplate">${esc(stand())}</h1>
+      <div class="folio label"><span>Today's editions</span><span>${esc(longDate(d))}</span><span>${DATA.issues.length} editions</span></div></header>
+    <div class="newsstand">${DATA.issues.map(i => {
+      const lead = i.articles[0];
+      return `<a class="paper-copy edition-${esc(i.id)}" href="#${esc(i.id)}">
+        <span class="nameplate">${esc(i.title)}</span>
+        <span class="folio label quiet"><span>${esc(i.label)}</span><span>${esc(clock(i.time))}</span></span>
+        <span class="kicker">${esc(lead.source)}</span>
+        <span class="headline size-2">${esc(lead.title)}</span>
+        <span class="deck" style="font-size:var(--step-0)">${esc(i.note)}</span>
+        <span class="label quiet">${i.articles.length} stories · ${minutes(i)} min${i.briefs.length ? ` · ${i.briefs.length} in brief` : ""}</span>
+      </a>`; }).join("")}</div>`;
+}
+
+function brief(b) {
+  const head = b.link ? `<a href="${esc(b.link)}" target="_blank" rel="noopener">${esc(b.title)}</a>` : esc(b.title);
+  return `<div class="item"><h3>${head}</h3><p>${esc(b.text)}</p>
+    ${b.link ? `<a class="jump" href="${esc(b.link)}" target="_blank" rel="noopener">Full article at ${esc(b.source)} ↗</a>` : `<span class="label quiet">${esc(b.source)}</span>`}</div>`;
+}
+
+function classifieds(items) {
+  if (!items?.length) return "";
+  return `<section class="stack">
+    <div class="section-head"><span class="label">Classifieds</span><span class="label quiet">From your promotions inbox</span></div>
+    <div class="classifieds">${items.map(c => `<section class="notice">
+      <span class="kicker">${esc(c.brand)}</span>
+      <h3>${esc(c.offer)}</h3>
+      <p>${esc(c.detail)}</p>
+      <span class="label quiet">${esc(c.ends)}</span>
+      ${c.link ? `<a class="jump" href="${esc(c.link)}" target="_blank" rel="noopener">See the offer ↗</a>` : ""}
+    </section>`).join("")}</div></section>`;
+}
+
+function almanac(h) {
+  if (!h) return "";
+  const w = h.weather;
+  return `<section class="box"><h2>The Almanac</h2>
+    ${w ? `<div class="weather"><span class="temp">${esc(w.max)}°</span><span>${esc(w.label)}: ${esc(w.summary).toLowerCase()}, low ${esc(w.min)}°${w.rain ? `, ${esc(w.rain)}% chance of rain` : ""}.</span></div>
+      <dl>${(w.next || []).map(n => `<dt>${esc(n.label)}</dt><dd>${esc(n.max)}°, ${esc(n.summary).toLowerCase()}</dd>`).join("")}</dl>` : ""}
+    ${h.events?.length ? `<span class="kicker">Diary · ${esc(h.events_title || "Today")}</span>
+      <dl>${h.events.map(e => `<dt>${esc(e.time)}</dt><dd>${esc(e.title.trim())}</dd>`).join("")}</dl>` : ""}
+    ${h.coming_up?.length ? `<span class="kicker">Coming up</span>
+      <dl>${h.coming_up.slice(0, 4).map(e => `<dt>${esc(e.when)}</dt><dd>${esc(e.title)}</dd>`).join("")}</dl>` : ""}
+  </section>`;
+}
+
+function front(i) {
+  nav(null);
+  const [lead, ...rest] = i.articles;
+  view.innerHTML = `<div class="edition-${esc(i.id)}">
+    ${masthead(i)}
+    <div class="front">
+      <div class="main">
+      <article class="story lead">
+        <span class="kicker">${esc(lead.source)}</span>
+        <h2 class="headline size-5"><a href="#${esc(i.id)}-1">${esc(lead.title)}</a></h2>
+        <p class="deck">${esc(lead.hook)}</p>
+        ${author(lead) ? `<p class="byline">By <b>${esc(author(lead))}</b></p>` : ""}
+        <div class="excerpt dropcap">${paras(lead, 3).map(p => `<p>${p.innerHTML}</p>`).join("")}</div>
+        <a class="jump" href="#${esc(i.id)}-1">Continued on page ${page(1)}</a>
+      </article>
+
+      <div class="grid-stories">${rest.map((a, k) => { const n = k + 2; const p = paras(a, 1)[0];
+        return `<article class="story">
+          <span class="kicker">${esc(a.source)}</span>
+          <h3 class="headline size-2"><a href="#${esc(i.id)}-${n}">${esc(a.title)}</a></h3>
+          <p class="deck" style="font-size:var(--step-0)">${esc(a.hook)}</p>
+          ${p ? `<p class="excerpt">${esc(clipWords(p.textContent, 34))}</p>` : ""}
+          <a class="jump" href="#${esc(i.id)}-${n}">Page ${page(n)} · ${esc(a.minutes)} min</a>
+        </article>`; }).join("")}</div>
+      ${classifieds(i.classifieds)}
+      </div>
+      <aside class="sidebar stack loose">
+        ${almanac(i.home)}
+        <section class="box"><h2>Inside</h2>
+          <dl>${i.articles.map((a, n) => `<dt><a href="#${esc(i.id)}-${n + 1}">${page(n + 1)}</a></dt><dd>${esc(a.title)}</dd>`).join("")}</dl>
+          <p class="note">${esc(i.note)}</p></section>
+        ${i.briefs.length ? `<section class="box"><h2>In Brief</h2>
+          ${i.briefs.map(brief).join("")}</section>` : ""}
+      </aside>
+    </div></div>`;
+}
+
+function article(i, n) {
+  nav(null);
+  const a = i.articles[n - 1], prev = i.articles[n - 2], next = i.articles[n];
+  const body = parse(a.body);
+  body.querySelectorAll("p").forEach(p => { if (/^•/.test(p.textContent.trim())) p.remove(); });
+  const ps = body.querySelectorAll("p"); if (ps.length) ps[ps.length - 1].classList.add("endmark");
+  view.innerHTML = `<div class="edition-${esc(i.id)}">
+    ${masthead(i, { small: page(n) })}
+    <article class="article">
+      <header>
+        <span class="kicker">${esc(a.source)}</span>
+        <h1 class="headline size-5">${esc(a.title)}</h1>
+        <p class="deck">${esc(a.hook)}</p>
+        <p class="byline">${author(a) ? `By <b>${esc(author(a))}</b> · ` : ""}${esc(a.minutes)} minute read</p>
+      </header>
+      <hr class="rule thick">
+      <div class="stack">
+        <div class="body prose dropcap">${body.innerHTML}</div>
+        ${a.link ? `<p class="original">First published by ${esc(a.source)}. <a href="${esc(a.link)}" target="_blank" rel="noopener">Read the original</a></p>` : ""}
+      </div>
+      <aside class="rail">
+        <section class="box"><h2>In this edition</h2>
+          <dl>${i.articles.map((x, k) => `<dt><a href="#${esc(i.id)}-${k + 1}"${k + 1 === n ? ' aria-current="page"' : ""}>${page(k + 1)}</a></dt><dd>${esc(x.title)}</dd>`).join("")}</dl>
+          <p class="note">${esc(i.note)}</p></section>
+        ${i.briefs.length ? `<section class="box"><h2>In Brief</h2>
+          ${i.briefs.map(brief).join("")}</section>` : ""}
+      </aside>
+    </article>
+    <nav class="turn" aria-label="Turn the page" style="margin-top:var(--space-8)">
+      ${prev ? `<a href="#${esc(i.id)}-${n - 1}"><span class="label quiet">◂ Page ${page(n - 1)}</span><span class="headline size-1">${esc(prev.title)}</span></a>`
+             : `<a href="#${esc(i.id)}"><span class="label quiet">◂ Page A1</span><span class="headline size-1">Front page</span></a>`}
+      ${next ? `<a href="#${esc(i.id)}-${n + 1}"><span class="label quiet">Page ${page(n + 1)} ▸</span><span class="headline size-1">${esc(next.title)}</span></a>`
+             : `<a href="#"><span class="label quiet">Back to</span><span class="headline size-1">${esc(stand())}</span></a>`}
+    </nav></div>`;
+}
+
+function styleGuide() {
+  nav("style");
+  const steps = [7, 6, 5, 4, 3, 2, 1, 0, -1, -2];
+  const spaces = [1, 2, 3, 4, 5, 6, 7, 8, 12, 16];
+  const inks = ["paper", "paper-shade", "ink", "ink-soft", "ink-faint", "spot"];
+  view.innerHTML = `
+    <header class="masthead"><h1 class="nameplate">${esc(stand())}</h1>
+      <div class="folio label"><span>Style guide</span><span>Three inputs, everything derived</span><span>paper.css</span></div></header>
+    <div class="stack loose" style="padding-top:var(--space-8)">
+      <section class="stack"><div class="section-head"><span class="label">Type scale</span><span class="label quiet">each step = previous × --ratio</span></div>
+        <div class="specimen">${steps.map(s => `<div class="row"><span class="label quiet">step ${s}</span>
+          <span class="sample" style="font-family:var(--face-head);font-size:var(--step-${s});line-height:1.2">Fire brigade saves the town hall</span></div>`).join("")}</div></section>
+      <section class="stack"><div class="section-head"><span class="label">Spacing</span><span class="label quiet">each step = previous + ¼ baseline</span></div>
+        <div class="specimen">${spaces.map(s => `<div class="row"><span class="label quiet">space ${s}</span><span class="bar" style="width:var(--space-${s})"></span></div>`).join("")}</div></section>
+      <section class="stack"><div class="section-head"><span class="label">Faces</span><span class="label quiet">four roles</span></div>
+        <div class="specimen">
+          <div class="row"><span class="label quiet">nameplate</span><span class="sample" style="font-family:var(--face-nameplate);font-weight:700;font-size:var(--step-4)">The Daily</span></div>
+          <div class="row"><span class="label quiet">head</span><span class="sample headline size-2">Council approves new tram line</span></div>
+          <div class="row"><span class="label quiet">text</span><span>Set in a book face at the base size, justified in columns no wider than ${"34ch"}, with the first line of each paragraph indented.</span></div>
+          <div class="row"><span class="label quiet">label</span><span class="label">Kickers, folios and page numbers</span></div></div></section>
+      <section class="stack"><div class="section-head"><span class="label">Ink</span><span class="label quiet">one spot colour per edition</span></div>
+        <div class="specimen">${inks.map(k => `<div class="row"><span class="label quiet">${k}</span><span class="swatch"><span class="chip" style="background:var(--${k})"></span><code>--${k}</code></span></div>`).join("")}
+          <div class="row"><span class="label quiet">editions</span><span class="swatch">${["pm", "australia", "world", "culture"].map(e => `<span class="chip edition-${e}" style="background:var(--spot)" title="${e}"></span>`).join("")}</span></div></div></section>
+      <section class="stack"><div class="section-head"><span class="label">Measures</span><span class="label quiet">widths in characters</span></div>
+        <div class="box" style="border-top-width:var(--rule-hair)"><dl>
+          <dt>34ch</dt><dd>One newspaper column. Article text flows into as many as fit.</dd>
+          <dt>66ch</dt><dd>One comfortable column, for headers and decks.</dd>
+          <dt>page</dt><dd>Three columns plus two gutters. Nothing gets wider.</dd></dl></div></section>
+    </div>`;
+}
+
+/* ---- Reading comfort ---------------------------------------------------- */
+const COMFORT_FIELDS = [
+  ["text_size", "Text size", [["small", "Small"], ["medium", "Medium"], ["large", "Large"]]],
+  ["line_spacing", "Space between lines", [["1.4", "Tight"], ["1.6", "Comfortable"], ["1.8", "Airy"]]],
+  ["paragraph_gap", "Between paragraphs", [["indent", "Indent only"], ["third", "⅓ line"], ["two-thirds", "⅔ line"], ["line", "Full line"]]],
+  ["texture", "Paper texture", [["none", "None"], ["light", "Light"], ["newsprint", "Newsprint"]]],
+  ["nameplate", "Nameplate", [["blackletter", "Blackletter"], ["serif", "Plain serif"]]],
+];
+const FALLBACK = { text_size: "medium", line_spacing: "1.6", paragraph_gap: "two-thirds", texture: "light", nameplate: "blackletter" };
+let comfort = { ...FALLBACK };
+const saved = () => { try { return JSON.parse(localStorage.getItem("comfort") || "{}"); } catch { return {}; } };
+const save = c => { try { localStorage.setItem("comfort", JSON.stringify(c)); } catch {} };
+const defaults = () => Object.fromEntries(Object.entries({ ...FALLBACK, ...(DATA?.comfort || {}) }).map(([k, v]) => [k, String(v)]));
+
+function applyComfort() {
+  const r = document.documentElement.dataset;
+  r.text = comfort.text_size; r.leading = comfort.line_spacing; r.paragraphs = comfort.paragraph_gap;
+  r.texture = comfort.texture; r.nameplate = comfort.nameplate;
+  for (const [key] of COMFORT_FIELDS) {
+    const el = document.getElementById(`c-${key}-${comfort[key]}`);
+    if (el) el.checked = true;
+  }
+}
+function loadComfort() { comfort = { ...defaults(), ...saved() }; applyComfort(); }
+
+document.getElementById("comfort-fields").innerHTML = COMFORT_FIELDS.map(([key, label, opts]) => `
+  <fieldset><legend class="label">${label}</legend><div class="choices">${opts.map(([v, t]) => `
+    <label><input type="radio" name="${key}" id="c-${key}-${v}" value="${v}">${t}</label>`).join("")}</div></fieldset>`).join("");
+document.getElementById("comfort-fields").addEventListener("change", e => {
+  comfort[e.target.name] = e.target.value; save(comfort); applyComfort();
+});
+const panel = document.getElementById("comfort"), opener = document.getElementById("comfort-open");
+const showPanel = on => { panel.hidden = !on; opener.setAttribute("aria-expanded", String(on)); if (on) panel.querySelector("input:checked")?.focus(); else opener.focus(); };
+opener.addEventListener("click", () => showPanel(panel.hidden));
+document.getElementById("comfort-close").addEventListener("click", () => showPanel(false));
+document.getElementById("comfort-reset").addEventListener("click", () => { save({}); loadComfort(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !panel.hidden) showPanel(false); });
+loadComfort();
+
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h === "style") styleGuide();
+  else if (!DATA) return;
+  else {
+    const m = h.match(/^([a-z]+)(?:-(\d+))?$/);
+    const i = m && DATA.issues.find(x => x.id === m[1]);
+    if (i && m[2] && i.articles[+m[2] - 1]) article(i, +m[2]);
+    else if (i) front(i);
+    else newsstand();
+  }
+  window.scrollTo(0, 0);
+}
+
+window.addEventListener("hashchange", route);
+fetch("papers.json").then(r => r.json()).then(d => { DATA = d; loadComfort(); route(); })
+  .catch(() => { view.innerHTML = `<p class="deck" style="padding-top:2rem">The papers didn't arrive. Reload the page to try again.</p>`; });
+if (location.hash === "#style") route();
+</script>

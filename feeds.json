@@ -1,0 +1,161 @@
+{
+ "daily": {
+  "title": "The Daily",
+  "sources": [
+   {
+    "name": "Aeon",
+    "kind": "rss",
+    "url": "https://aeon.co/feed.rss",
+    "count": {
+     "am": 1,
+     "pm": 1
+    },
+    "skip_url": "/videos/",
+    "min_chars": 1500
+   },
+   {
+    "name": "Psyche",
+    "kind": "rss",
+    "url": "https://psyche.co/feed",
+    "count": {
+     "am": 1,
+     "pm": 0
+    },
+    "skip_url": "/videos/|/films/",
+    "min_chars": 1200
+   },
+   {
+    "name": "Atlas Obscura",
+    "kind": "rss",
+    "url": "https://www.atlasobscura.com/feeds/latest",
+    "count": {
+     "am": 1,
+     "pm": 1
+    },
+    "min_chars": 800
+   },
+   {
+    "name": "Kottke",
+    "kind": "rss",
+    "url": "https://feeds.kottke.org/main",
+    "text": "follow",
+    "skip_title": "^(watch|listen)\\b|trailer",
+    "count": {
+     "am": 1,
+     "pm": 1
+    },
+    "min_chars": 1200
+   },
+   {
+    "name": "Hacker News",
+    "kind": "rss",
+    "url": "https://hnrss.org/best",
+    "filter": "hn",
+    "count": {
+     "am": 1,
+     "pm": 0
+    },
+    "min_chars": 1200
+   },
+   {
+    "name": "Marginalia",
+    "kind": "marginalia",
+    "url": "https://search.marginalia.nu/explore/random",
+    "count": {
+     "am": 1,
+     "pm": 0
+    },
+    "min_chars": 1500
+   },
+   {
+    "name": "BBC World",
+    "kind": "brief",
+    "url": "https://feeds.bbci.co.uk/news/world/rss.xml",
+    "count": {
+     "am": 5,
+     "pm": 5
+    }
+   }
+  ]
+ },
+ "culture": {
+  "title": "Pop Culture",
+  "label": "Special edition",
+  "sources": [
+   {
+    "name": "Guardian Culture",
+    "kind": "rss",
+    "url": "https://www.theguardian.com/culture/rss",
+    "count": 3,
+    "skip_url": "/live/|/video/|/gallery/|/audio/",
+    "min_chars": 3000
+   },
+   {
+    "name": "Guardian TV",
+    "kind": "rss",
+    "url": "https://www.theguardian.com/tv-and-radio/rss",
+    "count": 2,
+    "skip_url": "/live/|/video/|/gallery/|/audio/",
+    "min_chars": 3000
+   },
+   {
+    "name": "Polygon",
+    "kind": "rss",
+    "url": "https://www.polygon.com/rss/index.xml",
+    "count": 2,
+    "min_chars": 2500
+   },
+   {
+    "name": "Kottke",
+    "kind": "rss",
+    "url": "https://feeds.kottke.org/main",
+    "text": "follow",
+    "skip_title": "^(watch|listen)\\b|trailer",
+    "count": 1,
+    "min_chars": 1500
+   }
+  ]
+ },
+ "world": {
+  "title": "The World",
+  "label": "Catch-up edition",
+  "sources": [
+   {
+    "name": "Guardian Long Read",
+    "kind": "rss",
+    "url": "https://www.theguardian.com/news/series/the-long-read/rss",
+    "count": 2,
+    "skip_url": "/audio/|/video/",
+    "min_chars": 5000
+   },
+   {
+    "name": "Rest of World",
+    "kind": "rss",
+    "url": "https://restofworld.org/feed/latest",
+    "count": 2,
+    "min_chars": 3000
+   },
+   {
+    "name": "ProPublica",
+    "kind": "rss",
+    "url": "https://www.propublica.org/feeds/propublica/main",
+    "count": 1,
+    "min_chars": 3000
+   },
+   {
+    "name": "Guardian World",
+    "kind": "rss",
+    "url": "https://www.theguardian.com/world/rss",
+    "count": 2,
+    "skip_url": "/live/|/video/|/gallery/|/audio/|/picture/",
+    "min_chars": 3000
+   },
+   {
+    "name": "BBC World",
+    "kind": "brief",
+    "url": "https://feeds.bbci.co.uk/news/world/rss.xml",
+    "count": 8
+   }
+  ]
+ }
+}

@@ -1,0 +1,97 @@
+# Your paper's settings, in one place. The setup session ("set up my paper") fills these in with you;
+# change anything later and the next run uses it.
+#
+# Also yours to change:
+#   feeds.json        the editions (the daily plus any specials) and their sources
+#   editor/taste.md   what you like and skip, in plain words, for the Claude editor
+#   Secrets           never here. Private calendar links go in the cloud environment's variables.
+
+[paper]
+title = "The Daily"            # the daily paper's nameplate
+stand_title = "The Newsstand"  # the web edition's front page, above all your papers
+output_dir = "shelf"           # where issues are written (the cloud run uses ./shelf)
+daily_keep = 1                 # dailies kept on the shelf (the evening edition replaces the morning one)
+seen_days = 90                 # a piece is never repeated within this many days
+
+[web]
+# Your paper's page on claude.ai. The setup session publishes it once and puts its link here;
+# every run republishes to this same link.
+artifact_url = ""
+
+[front_page]
+# How much fits on the Kindle's front-page image.
+pieces = 4
+events = 5
+briefs = 3
+coming_up = 3
+
+[editor]
+# Only used when the editor runs on your own computer instead of in the cloud.
+backend = "cli"                # "cli": the Claude Code CLI on a Claude subscription; "api": ANTHROPIC_API_KEY
+cli = "~/.local/bin/claude"
+model = ""                     # empty: the CLI's default model
+api_model = "claude-opus-5-5"
+api_effort = "medium"
+secrets = "~/.config/daily-paper/claude.env"
+timeout_minutes = 15
+picks_max_age_hours = 4        # older picks are ignored and the built-in rules take over
+
+[editor.groups]
+# The editions each run makes, in order. Names match feeds.json ("am"/"pm" are the daily paper).
+morning = ["am", "world", "culture"]
+evening = ["pm"]
+
+[editor.minutes]
+# Reading time per issue.
+am = "40-50"
+pm = "20-30"
+special = "45-60"
+
+[editor.briefs]
+# How many "In brief" recaps.
+daily = "3 to 5"
+special = "4 to 8"
+
+[reading_comfort]
+# How the web edition reads. Change these on the page too, with the Aa button.
+text_size = "medium"           # small / medium / large
+line_spacing = 1.6             # 1.4 tight / 1.6 comfortable / 1.8 airy
+paragraph_gap = "two-thirds"   # indent (traditional, no gap) / third / two-thirds / line
+texture = "light"              # none / light / newsprint (paper grain behind the text)
+nameplate = "blackletter"      # blackletter / serif
+
+[home]
+# The daily's front-page box: weather and your calendars.
+# Weather comes from Open-Meteo (free, no key). Coordinates rounded to your suburb are plenty;
+# leave them out and the paper has no weather.
+# latitude = -33.87
+# longitude = 151.21
+timezone = "UTC"               # your time zone, e.g. "Australia/Sydney" or "Europe/London"
+coming_up_days = 60
+
+[home.calendars]
+# Names of environment variables (in the cloud environment) that hold secret iCal links.
+# Never put a secret link itself here. A public calendar, like your country's holidays,
+# can be its https:// link directly, e.g. Australia's:
+# "https://calendar.google.com/calendar/ical/en.australian%23holiday%40group.v.calendar.google.com/public/basic.ics"
+events = []                    # e.g. ["CAL_FAMILY"]: today's diary
+holidays = []
+countdowns = []                # e.g. ["CAL_COUNTDOWNS"]: counted down in "coming up"
+
+[classifieds]
+# Offers from Gmail's Promotions tab, printed as small classified ads in the daily paper.
+# Needs the Gmail connector on the routine. Read only: nothing in the inbox is changed.
+enabled = false
+look_back_days = 3
+most = 6                       # at most this many; none at all when nothing is worth printing
+always = []                    # senders or words to always consider, e.g. ["lego"]
+never = []                     # senders or topics to skip, e.g. ["fashion"]
+
+[reading]
+# Reading stats from KOReader on a Kindle, so the editor learns what you actually read.
+# The cloud version needs nothing here: the Kindle uploads them (see README, step 9).
+kindle_ssh = ""                # only for a local setup that fetches them over SSH
+stats_file = ""
+stats_path = "/mnt/us/koreader/settings/statistics.sqlite3"
+keep_days = 21
+summary_days = 5
