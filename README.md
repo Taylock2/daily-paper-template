@@ -149,4 +149,4 @@ issue, and learns most in the first week.
 
 ---
 
-Fonts are free under the SIL Open Font License; see `fonts/README.md`.
+The code is MIT licensed (see `LICENSE`). The fonts are free under the SIL Open Font License; see `fonts/README.md`.
