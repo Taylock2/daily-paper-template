@@ -81,7 +81,8 @@ Commit these changes and push them to the main branch.
    - Prompts: *"Make this morning's paper: this is the morning run. Open cloud/CLOUD.md in the paper
      repository and follow it step by step, exactly as written, without asking questions. Finish with the
      report it describes."*, and the same with "evening" for the evening routine.
-   - Suggest turning notifications off, unless they'd like a message each time.
+   - Suggest turning notifications off, unless they'd like a message each time. Either way, add
+     `PushNotification` to the routine's disallowed tools, so the run itself doesn't send a push.
 3. **The first issue.** Run the morning routine now, then check its report (and the page) with them.
 
 ## 7. Wrap up
