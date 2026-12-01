@@ -78,3 +78,5 @@ Do not commit anything else, and do not push to any other branch.
 Finish with a short report: for each edition, the pieces picked (or "rules" if the editor step failed),
 how many classifieds were printed, whether the artifact was published (with the version), whether the
 branches were saved, and any errors word for word.
+End with the report as your final message only: don't send a push notification or any other message.
+(The routine's own setting decides whether the reader is told when a run finishes.)
